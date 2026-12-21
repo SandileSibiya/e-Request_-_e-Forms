@@ -39,7 +39,7 @@ public class EmployeeService implements IEmployee {
 
     @Override
     public Employee update(Employee employee) {
-        if (employeeRepository.findByEmployeeId(employee.getEmployeeId()) != null) {
+        if (employeeRepository.findByEmployeeId(employee.getEmployeeId()) == null) {
             throw new RuntimeException("Employee not found");
         }
         return this.employeeRepository.save(employee);
