@@ -1,0 +1,15 @@
+2026-12-17 14:39:40.668009+02:00 jdbc[13]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Syntax error in SQL statement "SELECT * [*]FREMPLOYEE_ID EMPLOYEE OM EMPLOYEE EMPLOYEE"; SQL statement:
+SELECT * FREMPLOYEE_ID EMPLOYEE OM EMPLOYEE EMPLOYEE [42000-232]
+2026-12-17 15:19:10.845802+02:00 jdbc[3]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Syntax error in SQL statement "SELECT * FROM EMPLOYEE EMPLOYEE [*]EMPLOYEE EMPLOYEE_ID EMPLOYEE_ID"; SQL statement:
+SELECT * FROM EMPLOYEE EMPLOYEE EMPLOYEE EMPLOYEE_ID EMPLOYEE_ID [42000-232]
+2026-12-17 15:19:12.575218+02:00 jdbc[3]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Syntax error in SQL statement "SELECT * FROM EMPLOYEE EMPLOYEE [*]EMPLOYEE EMPLOYEE_ID EMPLOYEE_ID"; SQL statement:
+SELECT * FROM EMPLOYEE EMPLOYEE EMPLOYEE EMPLOYEE_ID EMPLOYEE_ID [42000-232]
+2026-12-17 15:19:16.638213+02:00 jdbc[3]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Syntax error in SQL statement "[*]EMPLOYEE"; expected "EXPLAIN, EXECUTE"; SQL statement:
+EMPLOYEE [42001-232]
+2026-12-17 15:19:18.174959+02:00 jdbc[3]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Syntax error in SQL statement "[*]EMPLOYEE"; expected "EXPLAIN, EXECUTE"; SQL statement:
+EMPLOYEE [42001-232]
