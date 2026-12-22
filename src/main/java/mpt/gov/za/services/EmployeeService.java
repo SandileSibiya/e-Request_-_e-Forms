@@ -29,12 +29,12 @@ public class EmployeeService implements IEmployee {
     }
 
     @Override
-    public Employee read(Integer integer) {
-        if (employeeRepository.findByEmployeeId(integer) == null) {
+    public Employee read(Long id) {
+        if (employeeRepository.findByEmployeeId(id) == null) {
             throw new RuntimeException("Employee not found");
         }
         System.out.println("Employee found: ");
-        return this.employeeRepository.findByEmployeeId(integer);
+        return this.employeeRepository.findByEmployeeId(id);
     }
 
     @Override
@@ -46,8 +46,8 @@ public class EmployeeService implements IEmployee {
     }
 
     @Override
-    public Employee delete(Integer integer) {
-        Employee empl = employeeRepository.findByEmployeeId(integer);
+    public Employee delete(Long id) {
+        Employee empl = employeeRepository.findByEmployeeId(id);
         if (empl == null) {
             throw new RuntimeException("Employee not found.");
         }
