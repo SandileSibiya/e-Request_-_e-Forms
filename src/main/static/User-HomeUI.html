@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>e-Request</title>
+    <style>
+        /* ---------- Theme ---------- */
+        :root {
+            --bg: #f4f7f4;
+            --card: #fff;
+            --ink: #1d2b21;
+            --line: #c9d8cc;
+            --green: #48734f;
+            --green-dark: #345b3b;
+            --gold: #f2c144;
+            color-scheme: light;
+        }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #121914;
+                --card: #1b251e;
+                --ink: #e6eee8;
+                --line: #34473a;
+                color-scheme: dark;
+            }
+        }
+
+        /* ---------- Base ---------- */
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding-left: 296px;
+            background: var(--bg);
+            color: var(--ink);
+            font: 15px/1.5 system-ui, sans-serif;
+            transition: padding-left .3s;
+        }
+        body.sidebar-small { padding-left: 114px; }
+
+        /* ---------- Page content ---------- */
+        header {
+            padding: 14px 18px;
+            background: var(--green);
+            border-bottom: 5px solid var(--gold);
+            color: #fff;
+            font-size: 21px;
+            font-weight: 700;
+        }
+        main {
+            max-width: 900px;
+            margin: auto;
+            padding: 18px;
+        }
+        .tiles {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+        .tile {
+            padding: 14px;
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-top: 5px solid var(--green);
+            border-radius: 6px;
+            color: inherit;
+            text-decoration: none;
+            transition: transform .15s, border-color .15s;
+        }
+        .tile:hover,
+        .tile:focus-visible {
+            transform: translateY(-3px);
+            border-color: var(--gold);
+        }
+        .tile strong {
+            display: block;
+            font-size: 30px;
+        }
+        .tile-new {
+            background: var(--green);
+            color: #fff;
+        }
+
+        /* ---------- Sidebar ---------- */
+        .sidebar {
+            position: fixed;
+            top: 18px;
+            bottom: 18px;
+            left: 18px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            width: 260px;
+            padding: 16px 12px;
+            background: var(--green-dark);
+            border-radius: 22px;
+            box-shadow: 0 12px 35px #0003;
+            color: #fff;
+            transition: width .3s, transform .3s;
+        }
+        .logo {
+            padding: 5px 8px 18px;
+            border-bottom: 1px solid #fff3;
+            color: var(--gold);
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+        .logo-short { display: none; }
+        .sidebar-toggle {
+            position: absolute;
+            top: 72px;
+            right: -17px;
+            width: 35px;
+            height: 35px;
+            border: 1px solid #fff5;
+            border-radius: 50%;
+            background: var(--green-dark);
+            color: #fff;
+            font-size: 22px;
+            cursor: pointer;
+        }
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 20px 8px;
+            border-bottom: 1px solid #fff3;
+            white-space: nowrap;
+        }
+        .avatar {
+            display: grid;
+            place-items: center;
+            width: 42px;
+            min-width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: var(--gold);
+            color: #1d2b21;
+            font-weight: 800;
+        }
+        .profile small {
+            display: block;
+            font-size: 11px;
+            opacity: .8;
+        }
+        .sidebar-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            margin-top: 12px;
+            overflow-y: auto;
+        }
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            min-height: 46px;
+            padding: 10px 12px;
+            border: 1px solid transparent;
+            border-radius: 12px;
+            color: #fff;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+        .sidebar-nav a:hover { background: #ffffff1f; }
+        .sidebar-nav a.active {
+            background: #ffffff2e;
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+        .icon {
+            width: 25px;
+            min-width: 25px;
+            font-size: 20px;
+            text-align: center;
+        }
+        .sidebar-bottom {
+            margin-top: auto;
+            border-top: 1px solid #fff3;
+        }
+        .mobile-menu-button,
+        .sidebar-overlay { display: none; }
+
+        /* ---------- Collapsed sidebar (desktop) ---------- */
+        @media (min-width: 769px) {
+            .sidebar.collapsed { width: 78px; }
+            .collapsed .logo-text,
+            .collapsed .label,
+            .collapsed .profile-info { display: none; }
+            .collapsed .logo-short { display: inline; }
+            .collapsed .profile,
+            .collapsed .sidebar-nav a {
+                justify-content: center;
+                padding-inline: 5px;
+            }
+        }
+
+        /* ---------- Mobile ---------- */
+        @media (max-width: 768px) {
+            body,
+            body.sidebar-small { padding-left: 0; }
+            header { padding-left: 70px; }
+            .sidebar {
+                top: 12px;
+                bottom: 12px;
+                left: 12px;
+                transform: translateX(-120%);
+                visibility: hidden;
+            }
+            .sidebar.mobile-open {
+                transform: none;
+                visibility: visible;
+            }
+            .sidebar-toggle { display: none; }
+            .mobile-menu-button {
+                display: block;
+                position: absolute;
+                top: 10px;
+                left: 14px;
+                z-index: 900;
+                width: 42px;
+                height: 42px;
+                border: 1px solid var(--line);
+                border-radius: 4px;
+                background: var(--card);
+                color: var(--ink);
+                font-size: 18px;
+                cursor: pointer;
+            }
+            .sidebar-overlay.visible {
+                display: block;
+                position: fixed;
+                inset: 0;
+                z-index: 999;
+                background: #0007;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<button class="mobile-menu-button" id="mobileMenuButton" aria-label="Open navigation menu" aria-expanded="false">☰</button>
+
+<aside class="sidebar" id="sidebar">
+    <div class="logo">
+        <span class="logo-text">e-REQUEST</span>
+        <span class="logo-short">ER</span>
+    </div>
+    <button class="sidebar-toggle" id="sidebarToggle" aria-label="Collapse sidebar">‹</button>
+
+    <div class="profile">
+        <div class="avatar">S</div>
+        <div class="profile-info">
+            <strong>Supervisor</strong>
+            <small>Mpumalanga Provincial Treasury</small>
+        </div>
+    </div>
+
+    <nav class="sidebar-nav">
+        <a href="supervisor-home.html" class="active"><span class="icon">⌂</span><span class="label">Home</span></a>
+        <a href="supervisor-new.html"><span class="icon">＋</span><span class="label">New request</span></a>
+        <a href="supervisor-track.html"><span class="icon">☷</span><span class="label">Track requests</span></a>
+    </nav>
+
+    <div class="sidebar-bottom">
+        <nav class="sidebar-nav">
+            <a href="index.html"><span class="icon">⇄</span><span class="label">Switch role</span></a>
+        </nav>
+    </div>
+</aside>
+
+<header>e-Request</header>
+
+<main>
+    <h1>Your unit's requests</h1>
+
+    <div class="tiles">
+        <a class="tile" href="supervisor-track.html?status=Submitted"><strong>0</strong>Submitted</a>
+        <a class="tile" href="supervisor-track.html?status=Approved"><strong>0</strong>Approved</a>
+        <a class="tile" href="supervisor-track.html?status=Account%20created"><strong>0</strong>Account created</a>
+        <a class="tile" href="supervisor-track.html?status=Rejected"><strong>0</strong>Rejected</a>
+        <a class="tile tile-new" href="supervisor-new.html"><strong>+</strong>New request</a>
+    </div>
+
+    <h2>Latest</h2>
+    <p>No requests yet. Start with New request.</p>
+</main>
+
+<script>
+    // Sidebar controls: collapse on desktop, slide in on mobile
+    const sidebar = document.getElementById("sidebar");
+    const toggle = document.getElementById("sidebarToggle");
+    const menuButton = document.getElementById("mobileMenuButton");
+    const overlay = document.getElementById("sidebarOverlay");
+
+    toggle.addEventListener("click", () => {
+        const collapsed = sidebar.classList.toggle("collapsed");
+        document.body.classList.toggle("sidebar-small", collapsed);
+        toggle.textContent = collapsed ? "›" : "‹";
+        toggle.setAttribute("aria-label", collapsed ? "Expand sidebar" : "Collapse sidebar");
+    });
+
+    function setMobileMenu(open) {
+        sidebar.classList.toggle("mobile-open", open);
+        overlay.classList.toggle("visible", open);
+        menuButton.setAttribute("aria-expanded", open);
+    }
+
+    menuButton.addEventListener("click", () => setMobileMenu(true));
+    overlay.addEventListener("click", () => setMobileMenu(false));
+</script>
+</body>
+</html>

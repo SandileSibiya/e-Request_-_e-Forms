@@ -14,7 +14,7 @@ class EmployeeFactoryTest {
     @Test
     void createEmployee() {
         Employee employee = EmployeeFactory.createEmployee(
-        865617911,
+        865617911L,
         "Sandile",
         "Enough",
         "Sibiya",

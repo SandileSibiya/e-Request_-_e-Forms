@@ -9,7 +9,7 @@ import mpt.gov.za.domain.Employee;
 
 import java.util.List;
 
-public interface IEmployee extends IService <Employee, Integer> {
+public interface IEmployee extends IService <Employee, Long> {
 
     List<Employee> getAllEmployee();
 }

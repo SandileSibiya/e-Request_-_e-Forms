@@ -10,12 +10,14 @@ import jakarta.persistence.Id;
 @Entity
 public class Employee {
     @Id
-    private int employeeId;
+    private Long employeeId;
     private String name;
     private String middleName;
     private String lastName;
     private String department;
     private String unit;
+    @Lob
+    private byte[] signature;
 
     //Constructor without parameter
     protected Employee (){
@@ -28,11 +30,12 @@ public class Employee {
         this.lastName = builder.lastName;
         this.department = builder.department;
         this.unit = builder.unit;
+        this.signature = builder.build().signature;
 
     }
 
     // Getters
-    public int getEmployeeId() {
+    public Long getEmployeeId() {
         return employeeId;
     }
 
@@ -56,6 +59,8 @@ public class Employee {
         return unit;
     }
 
+    public byte[] getSignature() {return signature;}
+
     @Override
     public String toString() {
         return "Employee{" +
@@ -65,19 +70,21 @@ public class Employee {
                 ", lastName='" + lastName + '\'' +
                 ", department='" + department + '\'' +
                 ", unit='" + unit + '\'' +
+                ", signature='" + signature + '\'' +
                 '}';
     }
 
     // Builder class
     public static class Builder {
-            private int employeeId;
+            private Long employeeId;
             private String name;
             private String middleName;
             private String lastName;
             private String department;
             private String unit;
+            private byte[] signature;
 
-            public Builder setEmployeeId(int employeeId) {
+            public Builder setEmployeeId(Long employeeId) {
                 this.employeeId = employeeId;
                 return this;
             }
@@ -107,6 +114,11 @@ public class Employee {
                 return this;
             }
 
+            public Builder setSignature(byte[] signature) {
+                this.signature = signature;
+                return this;
+            }
+
             //Copy constructor
             public Builder copy(Employee employee) {
                 this.employeeId = employee.employeeId;
@@ -115,6 +127,7 @@ public class Employee {
                 this.lastName = employee.lastName;
                 this.department = employee.department;
                 this.unit = employee.unit;
+                this.signature = signature;
                 return this;
             }
 

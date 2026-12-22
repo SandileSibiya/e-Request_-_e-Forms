@@ -24,7 +24,7 @@ class EmployeeServiceTest {
     private IEmployee employeeService;
 
     private Employee empl = EmployeeFactory.createEmployee(
-            86561791,
+            86561791L,
             "Sandile",
             "Enough",
             "Sibiya",
