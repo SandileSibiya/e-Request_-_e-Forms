@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Signature - e-Request</title>
+    <style>
+        /* ---------- Theme ---------- */
+        :root {
+            --bg: #f4f7f4;
+            --card: #fff;
+            --ink: #1d2b21;
+            --line: #c9d8cc;
+            --green: #48734f;
+            --green-dark: #345b3b;
+            --gold: #f2c144;
+            --heading: #345b3b;
+            color-scheme: light;
+        }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #121914;
+                --card: #1b251e;
+                --ink: #e6eee8;
+                --line: #34473a;
+                --heading: #9fcca7;
+                color-scheme: dark;
+            }
+        }
+
+        /* ---------- Base ---------- */
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding-left: 296px;
+            background: var(--bg);
+            color: var(--ink);
+            font: 15px/1.5 system-ui, sans-serif;
+            transition: padding-left .3s;
+        }
+        body.sidebar-small { padding-left: 114px; }
+
+        /* ---------- Page content ---------- */
+        header {
+            padding: 34px 18px;
+            background: var(--green);
+            border-bottom: 5px solid var(--gold);
+            color: #fff;
+            font-size: 21px;
+            font-weight: 700;
+        }
+        main {
+            max-width: 520px;
+            margin: auto;
+            padding: 24px 18px;
+        }
+
+        /* ---------- Signature card ---------- */
+        .card {
+            padding: 28px 24px 24px;
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 10px;
+        }
+        h1 {
+            margin: 0 0 18px;
+            padding-bottom: 6px;
+            border-bottom: 2px solid var(--green);
+            color: var(--heading);
+            font-size: 18px;
+            font-weight: 500;
+        }
+        h2 {
+            margin: 0 0 10px;
+            color: var(--heading);
+            font-size: 15px;
+        }
+        .existing {
+            padding-bottom: 18px;
+            margin-bottom: 18px;
+            border-bottom: 1px solid var(--line);
+        }
+        .file-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding-left: 8px;
+        }
+        .file-name {
+            color: var(--heading);
+            font-size: 13px;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+        .delete {
+            display: grid;
+            place-items: center;
+            min-width: 40px;
+            height: 40px;
+            border: 0;
+            border-radius: 50%;
+            background: none;
+            color: var(--ink);
+            opacity: .65;
+            cursor: pointer;
+        }
+        .delete:hover { background: #8882; opacity: 1; }
+        .preview {
+            display: block;
+            max-width: 100%;
+            max-height: 130px;
+            margin-top: 10px;
+            padding: 8px;
+            background: #fff; /* signatures are dark ink, so keep this white */
+            border: 1px dashed var(--line);
+            border-radius: 6px;
+        }
+        .button {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 40px;
+            padding: 8px 18px;
+            border: 0;
+            border-radius: 5px;
+            background: var(--green-dark);
+            color: #fff;
+            font: 600 14px system-ui, sans-serif;
+            text-transform: uppercase;
+            cursor: pointer;
+        }
+        .button:hover:not(:disabled) { filter: brightness(1.15); }
+        .button:disabled {
+            background: #8883;
+            color: #888;
+            cursor: not-allowed;
+        }
+        .upload { width: 100%; }
+        .save { margin: 22px 0 0 auto; }
+        .message { min-height: 22px; margin: 12px 0 0; font-size: 13px; }
+        .message.error { color: #d64545; }
+        [hidden] { display: none !important; }
+
+        /* ---------- Sidebar ---------- */
+        .sidebar {
+            position: fixed;
+            top: 18px;
+            bottom: 18px;
+            left: 18px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            width: 260px;
+            padding: 16px 12px;
+            background: var(--green-dark);
+            border-radius: 22px;
+            box-shadow: 0 12px 35px #0003;
+            color: #fff;
+            transition: width .3s, transform .3s;
+        }
+        .logo {
+            padding: 5px 8px 18px;
+            border-bottom: 1px solid #fff3;
+            color: var(--gold);
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+        .logo-short { display: none; }
+        .sidebar-toggle {
+            position: absolute;
+            top: 72px;
+            right: -17px;
+            width: 35px;
+            height: 35px;
+            border: 1px solid #fff5;
+            border-radius: 50%;
+            background: var(--green-dark);
+            color: #fff;
+            font-size: 22px;
+            cursor: pointer;
+        }
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 20px 8px;
+            border-bottom: 1px solid #fff3;
+            white-space: nowrap;
+        }
+        .avatar {
+            display: grid;
+            place-items: center;
+            width: 42px;
+            min-width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: var(--gold);
+            color: #1d2b21;
+            font-weight: 800;
+        }
+        .profile small {
+            display: block;
+            font-size: 11px;
+            opacity: .8;
+        }
+        .sidebar-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            margin-top: 12px;
+            overflow-y: auto;
+        }
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            min-height: 46px;
+            padding: 10px 12px;
+            border: 1px solid transparent;
+            border-radius: 12px;
+            color: #fff;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+        .sidebar-nav a:hover { background: #ffffff1f; }
+        .sidebar-nav a.active {
+            background: #ffffff2e;
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+        .icon {
+            width: 25px;
+            min-width: 25px;
+            font-size: 20px;
+            text-align: center;
+        }
+        .sidebar-bottom {
+            margin-top: auto;
+            border-top: 1px solid #fff3;
+        }
+        .mobile-menu-button,
+        .sidebar-overlay { display: none; }
+
+        /* ---------- Collapsed sidebar (desktop) ---------- */
+        @media (min-width: 769px) {
+            .sidebar.collapsed { width: 78px; }
+            .collapsed .logo-text,
+            .collapsed .label,
+            .collapsed .profile-info { display: none; }
+            .collapsed .logo-short { display: inline; }
+            .collapsed .profile,
+            .collapsed .sidebar-nav a {
+                justify-content: center;
+                padding-inline: 5px;
+            }
+        }
+
+        /* ---------- Mobile ---------- */
+        @media (max-width: 768px) {
+            body,
+            body.sidebar-small { padding-left: 0; }
+            header { padding-left: 70px; }
+            .sidebar {
+                top: 12px;
+                bottom: 12px;
+                left: 12px;
+                transform: translateX(-120%);
+                visibility: hidden;
+            }
+            .sidebar.mobile-open {
+                transform: none;
+                visibility: visible;
+            }
+            .sidebar-toggle { display: none; }
+            .mobile-menu-button {
+                display: block;
+                position: absolute;
+                top: 10px;
+                left: 14px;
+                z-index: 900;
+                width: 42px;
+                height: 42px;
+                border: 1px solid var(--line);
+                border-radius: 4px;
+                background: var(--card);
+                color: var(--ink);
+                font-size: 18px;
+                cursor: pointer;
+            }
+            .sidebar-overlay.visible {
+                display: block;
+                position: fixed;
+                inset: 0;
+                z-index: 999;
+                background: #0007;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<button class="mobile-menu-button" id="mobileMenuButton" aria-label="Open navigation menu" aria-expanded="false">☰</button>
+
+<aside class="sidebar" id="sidebar">
+    <div class="logo">
+        <span class="logo-text">e-REQUEST</span>
+        <span class="logo-short">ER</span>
+    </div>
+    <button class="sidebar-toggle" id="sidebarToggle" aria-label="Collapse sidebar">‹</button>
+
+    <div class="profile">
+        <div class="avatar">S</div>
+        <div class="profile-info">
+            <strong>Supervisor</strong>
+            <small>Mpumalanga Provincial Treasury</small>
+        </div>
+    </div>
+
+    <nav class="sidebar-nav">
+        <a href="User-HomeUI.html"><span class="icon">⌂</span><span class="label">Home</span></a>
+        <a href="supervisor-new.html"><span class="icon">＋</span><span class="label">New request</span></a>
+        <a href="supervisor-track.html"><span class="icon">☷</span><span class="label">Track requests</span></a>
+        <a href="Signature.html" class="active" aria-current="page"><span class="icon">✎</span><span class="label">Signature</span></a>
+    </nav>
+
+    <div class="sidebar-bottom">
+        <nav class="sidebar-nav">
+            <a href="index.html"><span class="icon">⇄</span><span class="label">Switch role</span></a>
+        </nav>
+    </div>
+</aside>
+
+<header>e-Request</header>
+
+<main>
+    <section class="card">
+        <h1>Signature</h1>
+
+        <div class="existing">
+            <h2>Existing signature</h2>
+            <div class="file-row" id="fileRow" hidden>
+                <span class="file-name" id="fileName"></span>
+                <button class="delete" id="deleteButton" type="button" aria-label="Delete signature">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
+                    </svg>
+                </button>
+            </div>
+            <img class="preview" id="existingPreview" alt="Your saved signature" hidden>
+            <div id="noSignature">No signature saved yet.</div>
+        </div>
+
+        <h2>Add new signature</h2>
+        <p>Update your signature by selecting a new one and saving.</p>
+
+        <input type="file" id="fileInput" accept="image/png,image/jpeg" hidden>
+        <button class="button upload" id="uploadButton" type="button">☁ Upload file</button>
+        <img class="preview" id="newPreview" alt="Preview of the new signature" hidden>
+
+        <p class="message" id="message" role="status"></p>
+        <button class="button save" id="saveButton" type="button" disabled>Save</button>
+    </section>
+</main>
+
+<script>
+    // Sidebar controls: collapse on desktop, slide in on mobile
+    const sidebar = document.getElementById("sidebar");
+    const toggle = document.getElementById("sidebarToggle");
+    const menuButton = document.getElementById("mobileMenuButton");
+    const overlay = document.getElementById("sidebarOverlay");
+
+    toggle.addEventListener("click", () => {
+        const collapsed = sidebar.classList.toggle("collapsed");
+        document.body.classList.toggle("sidebar-small", collapsed);
+        toggle.textContent = collapsed ? "›" : "‹";
+        toggle.setAttribute("aria-label", collapsed ? "Expand sidebar" : "Collapse sidebar");
+    });
+
+    function setMobileMenu(open) {
+        sidebar.classList.toggle("mobile-open", open);
+        overlay.classList.toggle("visible", open);
+        menuButton.setAttribute("aria-expanded", open);
+    }
+
+    menuButton.addEventListener("click", () => setMobileMenu(true));
+    overlay.addEventListener("click", () => setMobileMenu(false));
+
+    // Signature upload
+    const MAX_BYTES = 2 * 1024 * 1024;
+    const get = id => document.getElementById(id);
+    const fileInput = get("fileInput");
+    let saved = null;    // { name, url }
+    let pending = null;  // chosen but not yet saved
+
+    function showMessage(text, isError = false) {
+        get("message").textContent = text;
+        get("message").classList.toggle("error", isError);
+    }
+
+    function render() {
+        get("fileRow").hidden = !saved;
+        get("existingPreview").hidden = !saved;
+        get("noSignature").hidden = !!saved;
+        if (saved) {
+            get("fileName").textContent = saved.name;
+            get("existingPreview").src = saved.url;
+        }
+        get("newPreview").hidden = !pending;
+        if (pending) get("newPreview").src = pending.url;
+        get("saveButton").disabled = !pending;
+    }
+
+    get("uploadButton").addEventListener("click", () => fileInput.click());
+
+    fileInput.addEventListener("change", () => {
+        const file = fileInput.files[0];
+        fileInput.value = ""; // lets the same file be picked again
+        if (!file) return;
+        pending = null;
+
+        if (!["image/png", "image/jpeg"].includes(file.type)) {
+            showMessage("Choose a PNG or JPG image.", true);
+        } else if (file.size > MAX_BYTES) {
+            showMessage("The image must be 2 MB or smaller.", true);
+        } else {
+            const reader = new FileReader();
+            reader.onload = () => {
+                pending = { name: file.name, url: reader.result };
+                showMessage(file.name + " is ready. Select Save to keep it.");
+                render();
+            };
+            reader.readAsDataURL(file);
+        }
+        render();
+    });
+
+    get("saveButton").addEventListener("click", () => {
+        // TODO: send the file to the Spring Boot backend here
+        saved = pending;
+        pending = null;
+        showMessage("Signature saved.");
+        render();
+    });
+
+    get("deleteButton").addEventListener("click", () => {
+        if (!confirm("Delete your saved signature?")) return;
+        // TODO: delete it on the backend here
+        saved = null;
+        showMessage("Signature deleted.");
+        render();
+    });
+
+    render();
+</script>
+</body>
+</html>
